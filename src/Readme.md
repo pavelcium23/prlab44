@@ -252,36 +252,14 @@ WRITE_QUORUM == number_of_followers
 
 This confirms the theory:
 
-> “Semi-synchronous replication does not guarantee full consistency unless all replicas are required to acknowledge.”
+> The explanation still rests on the same condition. Whenever `WRITE_QUORUM` is less than the number of followers, background replication tasks can be delayed, finish out of order, or expire altogether, so strict consistency is not guaranteed. Only when `WRITE_QUORUM == number_of_followers` does the system guarantee that every committed write reached each replica, reinforcing the textbook statement that semi-synchronous replication cannot promise full consistency unless every replica must acknowledge.
+
 
 ---
 
 ## **8. Conclusions**
 
-This laboratory verified the concepts explained in Chapter 5 of *Designing Data-Intensive Applications*:
-
-Single-leader replication implemented
-
-Semi-synchronous replication with configurable quorum
-
-Full concurrent replication using asyncio
-
-Network delay simulation
-
-Integration tests for correctness
-
-Performance analysis for W=1..5
-
-Consistency comparison between leader and followers
-
-### **Key Takeaways**
-
-* Increasing quorum increases write latency due to waiting for more follower acknowledgments.
-* Tail latency dominates at higher quorums because the slowest follower controls overall performance.
-* Full consistency (all followers = leader) is guaranteed only when quorum equals the total number of followers.
-* Lower quorums improve performance but reduce consistency guarantees.
-
-This system provides a realistic model of real-world distributed databases such as Cassandra, MongoDB (replica sets), and traditional master-slave architectures.
+All of these observations lead to the same conclusion as before but without relying on heavy list formatting. The lab re-creates the single-leader model from DDIA, implements semi-synchronous replication with a configurable quorum, performs fully concurrent replication using asyncio, injects realistic network delay, validates the behavior through integration tests, measures performance for `W = 1..5`, and compares follower stores against the leader. The key takeaways stay intact: raising the quorum increases write latency because more acknowledgments are required, tail latency dominates at high quorums, only `W = 5` makes the followers perfectly match the leader, and smaller quorums trade that safety for faster responses. The implementation therefore mirrors production-style systems such as Cassandra, MongoDB replica sets, or master-replica SQL deployments.
 
 ---
 
